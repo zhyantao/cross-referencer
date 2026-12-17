@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the STM32MP157 manifest into the Compose source directory."""
+"""Sync projects from the local manifest into the Compose source directory."""
 
 import argparse
 import os
@@ -11,11 +11,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "opengrok" / "src"
-MANIFEST = ROOT / "manifest" / "STM32MP157_V11.xml"
+MANIFEST = ROOT / "manifest" / "example.xml"
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sync STM32MP157 source code to OpenGrok.")
+    parser = argparse.ArgumentParser(description="Sync source code to OpenGrok using the local manifest.")
     parser.add_argument("projects", nargs="*", help="Project paths from the manifest (default: all projects).")
     args = parser.parse_args()
 
