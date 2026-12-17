@@ -5,7 +5,7 @@ services:
         ports:
             - "127.0.0.1:8081:8080"
         volumes:
-            - ./jenkins_home:/var/jenkins_home
+            - "${HOME:?HOME is required}/jenkins_home:/var/jenkins_home"
         environment:
             TZ: Asia/Shanghai
         healthcheck:
@@ -52,9 +52,9 @@ services:
                 -i *.tmp -i *.temp -i *.swp -i *.swo -i *.swn -i .DS_Store -i Thumbs.db
                 -i *.bak -i *.backup -i *.orig -i *.rej -i *.patch
         volumes:
-            - ./opengrok/src:/opengrok/src:ro
-            - ./opengrok/etc:/opengrok/etc
-            - ./opengrok/data:/opengrok/data
+            - "${HOME:?HOME is required}/opengrok/src:/opengrok/src:ro"
+            - "${HOME:?HOME is required}/opengrok/etc:/opengrok/etc"
+            - "${HOME:?HOME is required}/opengrok/data:/opengrok/data"
         healthcheck:
             test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/"]
             interval: 15s
