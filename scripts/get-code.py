@@ -9,9 +9,8 @@ import subprocess
 import sys
 
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "opengrok" / "src"
-MANIFEST = ROOT / "manifest" / "example.xml"
+SOURCE = Path.home() / "opengrok" / "src"
+MANIFEST = Path(__file__).resolve().parents[1] / "manifest" / "example.xml"
 
 
 def main():
@@ -19,7 +18,8 @@ def main():
     parser.add_argument("projects", nargs="*", help="Project paths from the manifest (default: all projects).")
     args = parser.parse_args()
 
-    # An initialized checkout includes a launcher, also usable by cron.
+    if not os.environ.get("HOME") or not SOURCE.is_absolute():
+        sys.exit("Set HOME to an absolute path before syncing.")
     repo = shutil.which("repo") or shutil.which(str(SOURCE / ".repo" / "repo" / "repo"))
     if not repo:
         sys.exit("Android Repo not found. Follow README.md to install repo and add it to PATH.")
@@ -27,15 +27,14 @@ def main():
         sys.exit(f"Local manifest not found: {MANIFEST}")
     SOURCE.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("GIT_TERMINAL_PROMPT", "0")
-    print(f"Using local manifest: {MANIFEST}", flush=True)
+    print(f"Syncing {MANIFEST} to {SOURCE}", flush=True)
     try:
         if not (SOURCE / ".repo" / "manifest.xml").is_file():
             subprocess.run(
                 [repo, "init", "--standalone-manifest", "-u", MANIFEST.as_uri()],
                 cwd=SOURCE, check=True,
             )
-        # Standalone init copies the XML. Override that snapshot (or a legacy
-        # checkout) on every sync without fetching the old manifest repository.
+        # Read the current XML rather than the copy cached by repo init.
         subprocess.run(
             [repo, "sync", "--no-manifest-update", "-m", str(MANIFEST),
              "-c", "-j4", "--", *args.projects],
