@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <remote name="GITEE" fetch="https://gitee.com/zhyantao" />
+    <default remote="GITEE" revision="stm32mp-ya15xc" />
+
+    <project name="stm32mp15xc-tf-a" path="Tfa-v2.2" />
+    <project name="stm32mp15xc-uboot" path="Uboot-2020.02" />
+    <project name="stm32mp15xc-kernel" path="Linux-5.4" />
+    <project name="busybox" path="Busybox_1.30.0" />
+    <project name="Buildroot" path="Buildroot_2020.02.x" />
+    <project name="stm32mp157-m4" path="STM32MP157-M4" />
+    <project name="stm32wrapper4dbg" path="stm32wrapper4dbg" />
+    <project name="flashlayout" path="Flashlayout" />
+</manifest>
