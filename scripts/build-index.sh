@@ -1,78 +1,14 @@
 #!/bin/bash
-# OpenGrok 手动索引脚本
-# 用于手动触发 OpenGrok 索引更新
-# 参考文档：https://github.com/oracle/opengrok/blob/master/README.md
+# 手动更新索引。与容器启动时共用 INDEXER_OPT，成功后通知 Web 应用。
+set -eu
+cd "$(dirname "$0")/.."
 
-# 在 OpenGrok 容器中执行索引命令
-docker exec -i repo-index opengrok-indexer \
-    -a /opengrok/lib/opengrok.jar \
-    -- \
-    -s /opengrok/src \
-    -d /opengrok/data \
-    -W /opengrok/etc/configuration.xml \
-    --remote on \
-    -U http://localhost:8080 \
-    -H -P -G \
-    -m 2048 \
-    -i '*/.repo/*' \
-    -i '.gitlab-ci.yml' \
-    -i '.gitignore' \
-    -i '.gitattributes' \
-    -i '.gitmodules' \
-    -i '.github/' \
-    -i '.gitlab/' \
-    -i '.svn/' \
-    -i '.hg/' \
-    -i '.cvsignore' \
-    -i '*.o' \
-    -i '*.obj' \
-    -i '*.so' \
-    -i '*.dll' \
-    -i '*.exe' \
-    -i '*.out' \
-    -i '*.elf' \
-    -i '*.bin' \
-    -i '*.hex' \
-    -i '*.a' \
-    -i '*.lib' \
-    -i '*.dylib' \
-    -i '*.pyc' \
-    -i '*.pyo' \
-    -i '__pycache__/' \
-    -i '*.class' \
-    -i '*.jar' \
-    -i '*.war' \
-    -i '*.zip' \
-    -i '*.tar.gz' \
-    -i '*.tar.bz2' \
-    -i '*.tar.xz' \
-    -i '*.7z' \
-    -i '*.rar' \
-    -i 'node_modules/' \
-    -i 'vendor/' \
-    -i 'dist/' \
-    -i 'build/' \
-    -i 'output/' \
-    -i 'Debug/' \
-    -i 'Release/' \
-    -i 'x64/' \
-    -i 'x86/' \
-    -i '.vs/' \
-    -i '.idea/' \
-    -i '.vscode/' \
-    -i '.settings/' \
-    -i '*.suo' \
-    -i '*.user' \
-    -i '*.log' \
-    -i '*.tmp' \
-    -i '*.temp' \
-    -i '*.swp' \
-    -i '*.swo' \
-    -i '*.swn' \
-    -i '.DS_Store' \
-    -i 'Thumbs.db' \
-    -i '*.bak' \
-    -i '*.backup' \
-    -i '*.orig' \
-    -i '*.rej' \
-    -i '*.patch'
+# -f 禁止 shell 展开 INDEXER_OPT 中的通配符，由 OpenGrok 解释忽略规则。
+docker compose exec -T --user appuser opengrok sh -efc '
+    curl -fsS --max-time 10 -o /dev/null http://localhost:8080/
+    exec opengrok-indexer -J="$INDEXER_JAVA_OPTS" -a /opengrok/lib/opengrok.jar -- \
+        -s /opengrok/src -d /opengrok/data -c /usr/local/bin/ctags \
+        -W /opengrok/etc/configuration.xml -H --remote on \
+        -U http://localhost:8080/ --token @/opengrok/etc/webapp_api_token \
+        $INDEXER_OPT
+'
