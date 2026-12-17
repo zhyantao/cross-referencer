@@ -10,7 +10,7 @@ cd cross-referencer
 mkdir -p ~/opengrok/src ~/opengrok/data ~/opengrok/etc ~/opengrok/log ~/jenkins_home
 ```
 
-把本地项目放到 `~/opengrok/src/项目名/`，或安装 Python 3 和 [Android Repo](https://gerrit.googlesource.com/git-repo/+/HEAD/docs/install.md)，配置 [仓库和分支](manifest/example.xml) 后执行 `python3 scripts/get-code.py`。
+安装 Python 3 和 [Android Repo](https://gerrit.googlesource.com/git-repo/#install)，按需修改 [manifest/example.xml](manifest/example.xml) 中的仓库和分支后执行 `python3 scripts/get-code.py` 同步源码。
 
 ```bash
 docker compose up -d --wait --wait-timeout 180
@@ -22,14 +22,14 @@ docker compose logs -f opengrok
 
 ## 日常操作
 
-| 操作                     | 命令                               |
-| ------------------------ | ---------------------------------- |
-| 同步全部项目并更新索引   | `./scripts/sync-and-index.sh`      |
-| 只同步指定项目再更新索引 | `./scripts/sync-and-index.sh qemu` |
-| 仅更新索引               | `./scripts/build-index.sh`         |
-| 查看状态                 | `docker compose ps`                |
-| 停止服务                 | `docker compose down`              |
-| 启动服务                 | `docker compose up -d --wait`      |
+| 操作                     | 命令                                  |
+| ------------------------ | ------------------------------------- |
+| 同步全部项目并更新索引   | `./scripts/sync-and-index.sh`         |
+| 只同步指定项目再更新索引 | `./scripts/sync-and-index.sh busybox` |
+| 仅更新索引               | `./scripts/build-index.sh`            |
+| 查看状态                 | `docker compose ps`                   |
+| 停止服务                 | `docker compose down`                 |
+| 启动服务                 | `docker compose up -d --wait`         |
 
 ## 定时更新（可选）
 
