@@ -13,11 +13,11 @@ mkdir -p opengrok/src opengrok/data opengrok/etc opengrok/log jenkins_home
 以下命令在项目根目录执行。任选一种方式准备源码：
 
 - **本地项目**：将源码放到 `opengrok/src/项目名/`，每个项目一个目录。
-- **STM32MP157**：安装 Python 3 和 [Android Repo](https://gerrit.googlesource.com/git-repo/+/HEAD/docs/install.md)（macOS：`brew install repo gnupg`），按需修改 [项目清单](manifest/STM32MP157_V11.xml)。有全部仓库权限时执行 `python3 scripts/get-code.py`，没有 `Linux-5.4` 权限时执行：
+- **按清单同步**：安装 Python 3 和 [Android Repo](https://gerrit.googlesource.com/git-repo/+/HEAD/docs/install.md)（macOS：`brew install repo gnupg`），在 [manifest/example.xml](manifest/example.xml) 中设置各仓库的 `revision`，然后执行：
 
 ```bash
-python3 scripts/get-code.py Flashlayout stm32wrapper4dbg Tfa-v2.2 \
-    Busybox_1.30.0 Buildroot_2020.02.x STM32MP157-M4 Uboot-2020.02
+# 更换清单前先备份旧工作区，Repo 可能移除新清单中没有的项目。
+python3 scripts/get-code.py
 ```
 
 ## 启动和访问
@@ -36,13 +36,15 @@ docker exec repo-sync cat /var/jenkins_home/secrets/initialAdminPassword
 
 ## 日常操作
 
-| 操作                   | 命令                                                                  |
-| ---------------------- | --------------------------------------------------------------------- |
-| 同步指定项目并更新索引 | `python3 scripts/get-code.py STM32MP157-M4 && scripts/build-index.sh` |
-| 本地源码更新后重建索引 | `scripts/build-index.sh`                                              |
-| 查看服务状态           | `docker compose ps`                                                   |
-| 停止服务               | `docker compose down`                                                 |
-| 再次启动               | `docker compose up -d --wait`                                         |
+OpenGrok 启动并完成首次索引后，运行 `./scripts/sync-and-index.sh` 同步清单中的全部项目并更新索引。同步失败时不更新索引。
+
+| 操作                     | 命令                                      |
+| ------------------------ | ----------------------------------------- |
+| 只同步指定项目再更新索引 | `./scripts/sync-and-index.sh qemu bd_isg` |
+| 只更新索引               | `scripts/build-index.sh`                  |
+| 查看服务状态             | `docker compose ps`                       |
+| 停止服务                 | `docker compose down`                     |
+| 再次启动                 | `docker compose up -d --wait`             |
 
 ## 定时更新（可选）
 
@@ -50,5 +52,5 @@ docker exec repo-sync cat /var/jenkins_home/secrets/initialAdminPassword
 
 ```cron
 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
-30 22 * * * cd /path/to/cross-referencer && (python3 scripts/get-code.py STM32MP157-M4 && scripts/build-index.sh) >> opengrok/log/cron.log 2>&1
+30 22 * * * cd /path/to/cross-referencer && ./scripts/sync-and-index.sh qemu >> opengrok/log/cron.log 2>&1
 ```
