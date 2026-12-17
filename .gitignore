@@ -1,5 +1,6 @@
-opengrok/
-jenkins_home/
-!config/jenkins_home/
+# Keep legacy data and credentials out of Git after migration.
+/opengrok/
+/jenkins_home/
+/.repo/
 *.jar
 .DS_Store
