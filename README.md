@@ -40,7 +40,7 @@ OpenGrok 启动并完成首次索引后，运行 `./scripts/sync-and-index.sh` �
 
 | 操作                     | 命令                                      |
 | ------------------------ | ----------------------------------------- |
-| 只同步指定项目再更新索引 | `./scripts/sync-and-index.sh qemu bd_isg` |
+| 只同步指定项目再更新索引 | `./scripts/sync-and-index.sh qemu` |
 | 只更新索引               | `scripts/build-index.sh`                  |
 | 查看服务状态             | `docker compose ps`                       |
 | 停止服务                 | `docker compose down`                     |
